@@ -2,6 +2,8 @@
 
 stopsift works out from one recorded signal when a machine was really producing, when it stood still, and how often it stopped for a moment.
 
+In technical terms: availability, cycle time and micro-stops for OEE from one logged signal, without an MES or a PLC connection.
+
 ## The problem, explained simply
 
 A drive across town rarely takes long because of one big delay. It takes long because of thirty red lights, and afterwards nobody can say how many there were. Machines lose time the same way. A stop of twenty seconds to clear a jammed part is never written down, and a hundred of them in a shift add up to more lost production than the one breakdown everybody remembers. Large factories buy tracking systems to count these stops; a small workshop usually has nothing. stopsift needs one signal, for example the motor current measured by a clip-on sensor that costs little and touches nothing in the machine's controls. From its shape stopsift learns what "off", "idle" and "producing" look like, measures every cycle, and lists the short stops with their times.
