@@ -1,18 +1,82 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 216" width="1040" height="216" role="img" aria-labelledby="title">
-<title id="title">stopsift — Measure stops from one signal. Illustrative trace.</title>
-<style>
-text{font-family:ui-monospace,'DejaVu Sans Mono',Consolas,monospace}
-@media (prefers-reduced-motion:no-preference){.scan{animation:sweep 5s linear infinite}}
-@keyframes sweep{0%{transform:translateX(0);opacity:0}12%,85%{opacity:.88}100%{transform:translateX(400px);opacity:0}}
-</style>
-<defs><pattern id="grid" width="25" height="23" patternUnits="userSpaceOnUse"><path d="M25 0H0V23" fill="none" stroke="#29404e" stroke-width="1"/></pattern></defs>
-<rect width="1040" height="216" rx="12" fill="#112333"/>
-<g fill="#ffb98c"><rect x="34" y="34" width="12" height="12"/><text x="61" y="46" font-size="16" letter-spacing="2">PB 05  /  MACHINE AVAILABILITY</text></g>
-<text x="30" y="123" font-size="73" font-weight="bold" letter-spacing="-4" fill="#fafafa">stopsift</text>
-<text x="35" y="173" font-size="20" fill="#d6e4e8">Measure stops from one signal</text>
-<g transform="translate(602 22)" fill="none" stroke-linejoin="round">
-<rect width="401" height="139" fill="url(#grid)"/>
-<polyline points="0.0,109.0 24.0,109.0 24.0,25.0 142.0,25.0 142.0,109.0 162.0,109.0 162.0,25.0 265.0,25.0 265.0,109.0 335.0,109.0 335.0,25.0 400.0,25.0" stroke="#ffb98c" stroke-width="3" /><rect x="142" y="25" width="20" height="84" opacity=".24" fill="#ffb98c"/><rect x="265" y="25" width="70" height="84" opacity=".24" fill="#ffb98c"/>
-<path class="scan" opacity="0" d="M0 0V139" stroke="#fff" stroke-width="1.5"/>
-<text x="400" y="168" text-anchor="end" font-size="15" fill="#ffb98c" letter-spacing="2">CSV   /   OEE</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="290" viewBox="0 0 1000 290" role="img" aria-labelledby="title desc">
+<title id="title">stopsift · Machine availability · synthetic demo</title><desc id="desc">Duration of each of 37 short stops in sequence across three days.</desc>
+<defs>
+<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#cbdaf0"/></pattern>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" stroke="#90b1ea" stroke-width="3"/></pattern>
+</defs>
+<path fill="#f4f8ff" stroke="#bfcee2" d="M.5.5H999.5V289.5H.5Z"/>
+<path d="M485 1H999V289H485Z" fill="url(#dots)"/>
+<path fill="none" stroke="#164eb2" stroke-width="3.5" d="M34 38h9l5-13 8 25 6-19 5 7h12"/>
+<g font-family="Arial, Liberation Sans, sans-serif" fill="#142e52">
+<text x="92" y="44" text-anchor="start" font-size="25" font-weight="700" letter-spacing="-0.7" fill="#164eb2">stopsift</text>
+<text x="446" y="43" text-anchor="end" font-size="15" font-weight="700" letter-spacing="1.5" fill="#445e7f">PB  /  05</text>
+<path d="M34 66H446" fill="none" stroke="#bfcee2" stroke-width="1" stroke-linejoin="round" />
+<text x="34" y="108" text-anchor="start" font-size="16" font-weight="700" letter-spacing="1.7" fill="#445e7f">MACHINE AVAILABILITY</text>
+<text x="31" y="183" text-anchor="start" font-size="65" font-weight="700" letter-spacing="-2.8" fill="#142e52">71 minutes</text>
+<text x="35" y="219" text-anchor="start" font-size="22" font-weight="400" letter-spacing="0" fill="#142e52">lost to 37 short stops</text>
+<text x="35" y="268" text-anchor="start" font-size="13" font-weight="700" letter-spacing="2" fill="#445e7f">SYNTHETIC DEMO</text>
+<text x="517" y="44" text-anchor="start" font-size="16" font-weight="700" letter-spacing="1.1" fill="#142e52">MICRO-STOPS  /  DURATION IN SECONDS</text>
+<path d="M518 219H966" fill="none" stroke="#445e7f" stroke-width="1.25" stroke-linejoin="round" />
+<path d="M518.0 219v9" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M540.4 219v4" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M562.8 219v4" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M585.2 219v4" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M607.6 219v4" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M630.0 219v9" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M652.4 219v4" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M674.8 219v4" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M697.2 219v4" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M719.6 219v4" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M742.0 219v9" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M764.4 219v4" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M786.8 219v4" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M809.2 219v4" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M831.6 219v4" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M854.0 219v9" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M876.4 219v4" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M898.8 219v4" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M921.2 219v4" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M943.6 219v4" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<path d="M966.0 219v9" fill="none" stroke="#445e7f" stroke-width="1" stroke-linejoin="round" />
+<rect x="518.00" y="214.6" width="8.70" height="4.40" fill="#164eb2"/>
+<rect x="530.11" y="204.15" width="8.70" height="14.85" fill="#164eb2"/>
+<rect x="542.22" y="193.7" width="8.70" height="25.30" fill="#164eb2"/>
+<rect x="554.32" y="183.25" width="8.70" height="35.75" fill="#164eb2"/>
+<rect x="566.43" y="172.8" width="8.70" height="46.20" fill="#164eb2"/>
+<rect x="578.54" y="162.35" width="8.70" height="56.65" fill="#164eb2"/>
+<rect x="590.65" y="151.89999999999998" width="8.70" height="67.10" fill="#164eb2"/>
+<rect x="602.76" y="141.45" width="8.70" height="77.55" fill="#164eb2"/>
+<rect x="614.86" y="131.0" width="8.70" height="88.00" fill="#164eb2"/>
+<rect x="626.97" y="120.55" width="8.70" height="98.45" fill="#164eb2"/>
+<rect x="639.08" y="110.1" width="8.70" height="108.90" fill="#164eb2"/>
+<rect x="651.19" y="99.64999999999999" width="8.70" height="119.35" fill="#164eb2"/>
+<rect x="663.30" y="87.0" width="8.70" height="132.00" fill="#164eb2"/>
+<rect x="675.41" y="214.6" width="8.70" height="4.40" fill="#164eb2"/>
+<rect x="687.51" y="204.15" width="8.70" height="14.85" fill="#164eb2"/>
+<rect x="699.62" y="193.7" width="8.70" height="25.30" fill="#164eb2"/>
+<rect x="711.73" y="183.25" width="8.70" height="35.75" fill="#164eb2"/>
+<rect x="723.84" y="172.8" width="8.70" height="46.20" fill="#164eb2"/>
+<rect x="735.95" y="162.35" width="8.70" height="56.65" fill="#164eb2"/>
+<rect x="748.05" y="151.89999999999998" width="8.70" height="67.10" fill="#164eb2"/>
+<rect x="760.16" y="141.45" width="8.70" height="77.55" fill="#164eb2"/>
+<rect x="772.27" y="131.0" width="8.70" height="88.00" fill="#164eb2"/>
+<rect x="784.38" y="120.55" width="8.70" height="98.45" fill="#164eb2"/>
+<rect x="796.49" y="110.1" width="8.70" height="108.90" fill="#164eb2"/>
+<rect x="808.59" y="99.64999999999999" width="8.70" height="119.35" fill="#164eb2"/>
+<rect x="820.70" y="214.6" width="8.70" height="4.40" fill="#164eb2"/>
+<rect x="832.81" y="204.15" width="8.70" height="14.85" fill="#164eb2"/>
+<rect x="844.92" y="193.7" width="8.70" height="25.30" fill="#164eb2"/>
+<rect x="857.03" y="183.25" width="8.70" height="35.75" fill="#164eb2"/>
+<rect x="869.14" y="172.8" width="8.70" height="46.20" fill="#164eb2"/>
+<rect x="881.24" y="162.35" width="8.70" height="56.65" fill="#164eb2"/>
+<rect x="893.35" y="151.89999999999998" width="8.70" height="67.10" fill="#164eb2"/>
+<rect x="905.46" y="141.45" width="8.70" height="77.55" fill="#164eb2"/>
+<rect x="917.57" y="131.0" width="8.70" height="88.00" fill="#164eb2"/>
+<rect x="929.68" y="120.55" width="8.70" height="98.45" fill="#164eb2"/>
+<rect x="941.78" y="110.1" width="8.70" height="108.90" fill="#164eb2"/>
+<rect x="953.89" y="99.64999999999999" width="8.70" height="119.35" fill="#164eb2"/>
+<text x="518" y="256" text-anchor="start" font-size="17" font-weight="600" letter-spacing="0" fill="#445e7f">Day 1</text>
+<text x="675.405" y="256" text-anchor="start" font-size="17" font-weight="600" letter-spacing="0" fill="#445e7f">Day 2</text>
+<text x="820.703" y="256" text-anchor="start" font-size="17" font-weight="600" letter-spacing="0" fill="#445e7f">Day 3</text>
+<text x="966" y="75" text-anchor="end" font-size="17" font-weight="600" letter-spacing="0" fill="#445e7f">Peak 240 s</text>
 </g></svg>

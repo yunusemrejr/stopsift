@@ -40,6 +40,22 @@ pub fn build(a: &Analysis, input: &Path, rows: usize, generated: f64) -> Report 
         .meta("SHA-256", hash.get(..12).unwrap_or(""))
         .verdict(attention, &a.verdict());
 
+    report = report.check(&format!(
+        "Compare the running level of {} with a known production interval.",
+        a.signal
+    ));
+    if let Some(hour) = &a.worst {
+        report = report.check(&format!(
+            "Check the shift log for planned pauses in the hour starting {}.",
+            clock(hour.start)
+        ));
+    }
+    if a.no_data > 0.0 {
+        report = report.check(&format!(
+            "Account for {} without readings separately from machine stops.",
+            duration_text(a.no_data)
+        ));
+    }
     report = report.finding(timeline_finding(a));
     if let Some(finding) = worst_hour_finding(a, &unit) {
         report = report.finding(finding);

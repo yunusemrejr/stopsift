@@ -1,0 +1,39 @@
+Stop analysis of stopsift-demo.csv
+stopsift 0.3.0
+Input: stopsift-demo.csv
+Period: 2024-01-01 00:00:00 to 2024-01-04 00:00:00 (258000 rows)
+Generated (UTC): 2026-12-11 23:49:15
+SHA-256: d517fd1da60d
+
+Note: The machine ran 64.4% of the time with data. 37 micro-stops (shorter than 5 min) cost 1 h 11 min in total; one cycle takes 14.0 s.
+
+Review checklist (blank copy)
+[ ] Compare the running level of current with a known production interval.
+[ ] Check the shift log for planned pauses in the hour starting 2024-01-01 08:00:00.
+[ ] Account for 20 min without readings separately from machine stops.
+
+01 / Normal / The machine ran 64.4% of the time with data
+  Running share: 64.4% of 71 h 40 min
+  Long stops: 3
+  No data (left out of the share): 20 min
+Each colour is a state the tool learned from the signal. The share counts only the time the file has data for. Time when nobody planned to run, such as breaks, is not known to the tool, so a low share is a question to ask, not yet a verdict.
+
+02 / Normal / 37 micro-stops cost 1 h 11 min in total; the worst hour lost 7 min 8 s
+  Worst hour: 2024-01-01 08:00:00 UTC
+  Stops in that hour: 2
+  Micro-stops in the file: 37
+The line is the signal after light smoothing; the shaded bands are the stops the tool found, and the thin lines are the levels it learned for each state. Short stops are rarely written down, yet together they take real production time. Look at what happens on the machine at these times.
+
+03 / Normal / Most stops start between 08:00 and 09:00
+  Stops in that hour of day: 6
+  Time they cost: 21 min 24 s
+  All stops: 40
+Each bar counts the stops that began in that hour of the day, over every day in the file. A tall bar points to a time of day, a shift or a product change worth checking.
+
+04 / Normal / One cycle takes 14.0 s, and 2 hours differ by more than 5%
+  Median cycle time: 14.00 s
+  Hours measured: 48
+  Hours more than 5% off: 2
+The cycle time is how long the machine takes to repeat one working movement. It is measured separately for each hour of running. An hour that is more than 5% away from the median is marked: a slower cycle means fewer parts for the same running time.
+
+See the full HTML report for supporting data and limitations.

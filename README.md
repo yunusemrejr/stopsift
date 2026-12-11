@@ -1,23 +1,24 @@
-![stopsift — Measure stops from one signal](docs/overview.svg)
-
 # stopsift
 
 Measure machine runtime, micro-stops and cycle time from a single signal such as motor current. See where time disappeared and keep recording gaps separate from downtime.
 
-[Quick start](#quick-start) · [Report](#what-you-get) · [Input and options](#use-it-on-your-own-data) · [Method](#how-it-works) · [Limitations](#what-it-cannot-do) · [Tests](https://github.com/yunusemrejr/stopsift/actions/workflows/ci.yml)
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/overview-mobile.svg">
+  <img src="docs/overview.svg" alt="Synthetic demo. Duration of each of 37 short stops in sequence across three days.">
+</picture>
+
+[**Demo HTML**](https://github.com/yunusemrejr/stopsift/raw/refs/heads/main/docs/demo.html) · [Shift summary](docs/shift-summary.txt)
+
+[Quick start](#quick-start) · [Demo findings](#demo-findings) · [Report](#what-you-get) · [Input and options](#use-it-on-your-own-data) · [Method](#how-it-works) · [Limitations](#what-it-cannot-do) · [Tests](https://github.com/yunusemrejr/stopsift/actions/workflows/ci.yml)
 
 ## Quick start
 
-**From source · 0.2.0**  Use Rust 1.82+ with C and C++ compilers. Run the demo in a fresh folder. All analysis stays on your machine.
+**From source · 0.3.0**  Use Rust 1.82+ with C and C++ compilers. Run the demo in a fresh folder. All analysis stays on your machine.
 
 ```sh
 cargo install --git https://github.com/yunusemrejr/stopsift --locked
 stopsift demo --timeline states.csv --export stops.csv --no-open
 ```
-
-> **Synthetic example**
->
-> Across three days, **37 micro-stops cost 71 minutes**. Three long stops are counted separately. The 20-minute data gap stays visible as missing data.
 
 The tool returns exit code `1` when it finds something to review. A run error returns `2`.
 
@@ -26,7 +27,7 @@ Use `states.csv` to reconstruct a shift and `stops.csv` for individual interrupt
 <details>
 <summary>Ready-made binaries for Windows, macOS and Linux</summary>
 
-[Download a release](https://github.com/yunusemrejr/stopsift/releases/latest) and verify the file against `SHA256SUMS`. The binaries are unsigned. For the full set of options above, use 0.2.0 or later. With 0.1.0, start with `stopsift demo`.
+[Download a release](https://github.com/yunusemrejr/stopsift/releases/latest) and verify the file against `SHA256SUMS`. The binaries are unsigned. Build from source for the 0.3.0 report features if the latest binary is older. With 0.1.0, start with `stopsift demo`.
 
 | Platform | Builds | Installer |
 | --- | --- | --- |
@@ -38,14 +39,27 @@ The installers fetch the latest published release and check its checksum. Set `P
 
 </details>
 
+## Demo findings
+
+### What counts as lost time?
+
+Check the state timeline against the shift log. The demo separates three kinds of interruption.
+
+| Observation | Time accounting |
+| --- | --- |
+| 37 short stops | 71 min of downtime |
+| 3 long stops | 7 min each. Check for planned breaks. |
+| No readings on 2 January from 20:00 to 20:20 | Exclude 20 min from observed time. |
+
+Compare the 64.4% running share with the periods that have data. A scheduled pause and an unplanned stop can have the same current trace.
+
 ## What you get
 
 ![The stopsift report for the demo file](docs/report.png)
 
-- The sentence at the top is the answer: how much of the time the machine ran, how many short stops there were and what they cost, and how long one cycle takes.
-- The coloured strip shows the state of the machine over the whole recording. The marks above it are the long stops.
-- The signal chart shows the hour that lost the most time, with every stop shaded.
-- The bar chart shows at which hours of the day stops start, and the cycle chart shows the cycle time hour by hour, with the slow hours marked.
+Save **Demo HTML** as a file and open it in a browser. **Report index** jumps to the evidence. Under a line or scatter plot, **Inspect values** shows the extremes and counts missing samples. **Save table as CSV** exports the displayed rows.
+
+Use **Save summary** for a plain-text handover. It includes a blank review checklist. To keep your marks, print with **Review checklist** open.
 
 <details>
 <summary>Reproduce the standard demo and inspect its results</summary>

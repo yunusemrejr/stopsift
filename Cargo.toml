@@ -1,6 +1,6 @@
 [package]
 name = "stopsift"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 rust-version = "1.82"
 license = "MIT"
@@ -9,7 +9,7 @@ description = "Find machine states and stops from a signal"
 repository = "https://github.com/yunusemrejr/stopsift"
 
 [dependencies]
-plantbench = { git = "https://github.com/yunusemrejr/plantbench", rev = "430eb5c1885f5d9644f207ad4e6ef1a368870570" }
+plantbench = { git = "https://github.com/yunusemrejr/plantbench", rev = "a164886512a74ae7686097fa464115fb96f621a7" }
 
 [build-dependencies]
 cc = "1"
