@@ -1,6 +1,5 @@
 use crate::ffi;
-use plantbench::table::{read_series, SeriesOptions};
-use std::path::Path;
+use plantbench::table::Table;
 
 /// Settings of one analysis, all in seconds except the state count.
 pub struct Options<'a> {
@@ -57,13 +56,13 @@ pub struct Analysis {
     pub forced_close: bool,
 }
 
-fn median(mut xs: Vec<f64>) -> Option<f64> {
+fn median(xs: &mut [f64]) -> Option<f64> {
     if xs.is_empty() {
         return None;
     }
     xs.sort_by(f64::total_cmp);
     let m = xs.len() / 2;
-    Some(if xs.len().is_multiple_of(2) {
+    Some(if xs.len() % 2 == 0 {
         (xs[m - 1] + xs[m]) * 0.5
     } else {
         xs[m]
@@ -122,14 +121,7 @@ impl Analysis {
     }
 }
 
-/// The numeric columns of a file, for the guided-mode question.
-pub fn signal_names(path: &Path) -> Result<Vec<String>, String> {
-    let table = read_series(path, &SeriesOptions::default()).map_err(|e| e.to_string())?;
-    Ok(table.names().into_iter().map(String::from).collect())
-}
-
-pub fn run(path: &Path, options: &Options) -> Result<Analysis, String> {
-    let table = read_series(path, &SeriesOptions::default()).map_err(|e| e.to_string())?;
+pub fn run(mut table: Table, options: &Options) -> Result<Analysis, String> {
     if table.len() < 20 {
         return Err(format!(
             "Expected at least 20 samples, found {}.",
@@ -158,7 +150,10 @@ pub fn run(path: &Path, options: &Options) -> Result<Analysis, String> {
     let step = table
         .median_step()
         .ok_or("Could not determine a sampling interval.")?;
+    // Resampling every column can multiply memory use on a wide export.
+    table.series.retain(|s| s.name == name);
     let grid = table.resample(step).map_err(|e| e.to_string())?;
+    drop(table);
     let series = grid
         .column(&name)
         .ok_or("Signal disappeared while resampling.")?;
@@ -178,7 +173,10 @@ pub fn run(path: &Path, options: &Options) -> Result<Analysis, String> {
         for (j, out) in filtered.iter_mut().enumerate().take(end).skip(start) {
             let lo = j.saturating_sub(2).max(start);
             let hi = (j + 3).min(end);
-            *out = median(series.values[lo..hi].to_vec()).unwrap();
+            let mut window = [0.0; 5];
+            let cells = &mut window[..hi - lo];
+            cells.copy_from_slice(&series.values[lo..hi]);
+            *out = median(cells).unwrap();
         }
         segments.push((start, end));
     }
@@ -223,7 +221,7 @@ pub fn run(path: &Path, options: &Options) -> Result<Analysis, String> {
     }
     let running = states.iter().filter(|s| s.is_some_and(is_run)).count();
     let mut stops = Vec::new();
-    let mut by_hour: Vec<(i64, Vec<(f64, usize)>)> = Vec::new();
+    let mut by_hour = std::collections::BTreeMap::<i64, (f64, usize)>::new();
     for &(a, b) in &segments {
         let mut j = a;
         while j < b {
@@ -259,10 +257,9 @@ pub fn run(path: &Path, options: &Options) -> Result<Analysis, String> {
                         end += 1;
                     }
                     if let Some(c) = ffi::cycle(&filtered[p..end], step) {
-                        match by_hour.iter_mut().find(|(h, _)| *h == hour) {
-                            Some((_, v)) => v.push((c, end - p)),
-                            None => by_hour.push((hour, vec![(c, end - p)])),
-                        }
+                        let (weighted, count) = by_hour.entry(hour).or_default();
+                        *weighted += c * (end - p) as f64;
+                        *count += end - p;
                     }
                     p = end;
                 }
@@ -271,9 +268,8 @@ pub fn run(path: &Path, options: &Options) -> Result<Analysis, String> {
     }
     let mut hours: Vec<Hour> = by_hour
         .into_iter()
-        .map(|(h, parts)| {
-            let denom: usize = parts.iter().map(|p| p.1).sum();
-            let cycle = parts.iter().map(|p| p.0 * p.1 as f64).sum::<f64>() / denom as f64;
+        .map(|(h, (weighted, count))| {
+            let cycle = weighted / count as f64;
             Hour {
                 start: h as f64 * 3600.0,
                 cycle,
@@ -281,8 +277,7 @@ pub fn run(path: &Path, options: &Options) -> Result<Analysis, String> {
             }
         })
         .collect();
-    hours.sort_by(|a, b| a.start.total_cmp(&b.start));
-    let med = median(hours.iter().map(|h| h.cycle).collect());
+    let med = median(&mut hours.iter().map(|h| h.cycle).collect::<Vec<_>>());
     if let Some(m) = med {
         for h in &mut hours {
             h.flagged = (h.cycle - m).abs() > 0.05 * m;
@@ -353,18 +348,21 @@ fn state_spans(
 }
 
 fn worst_hour(stops: &[Stop], time: &[f64], value: &[f64]) -> Option<WorstHour> {
-    let mut lost: Vec<(i64, f64)> = Vec::new();
+    let mut lost = std::collections::BTreeMap::<i64, f64>::new();
     for s in stops {
         let hour = (s.start / 3600.0).floor() as i64;
-        match lost.iter_mut().find(|(h, _)| *h == hour) {
-            Some((_, t)) => *t += s.end - s.start,
-            None => lost.push((hour, s.end - s.start)),
+        let boundary = (hour as f64 + 1.0) * 3600.0;
+        *lost.entry(hour).or_default() += s.end.min(boundary) - s.start;
+        if s.end > boundary {
+            // A full hour is the largest possible loss. For a multi-hour
+            // stop only its earliest full hour can win the tie-break.
+            *lost.entry(hour.saturating_add(1)).or_default() += (s.end - boundary).min(3600.0);
         }
     }
     let (hour, _) = lost
         .into_iter()
         .max_by(|a, b| a.1.total_cmp(&b.1).then(b.0.cmp(&a.0)))?;
-    let (t0, t1) = (hour as f64 * 3600.0, (hour + 1) as f64 * 3600.0);
+    let (t0, t1) = (hour as f64 * 3600.0, (hour as f64 + 1.0) * 3600.0);
     let mut picked = WorstHour {
         start: t0,
         time: Vec::new(),
@@ -377,4 +375,19 @@ fn worst_hour(stops: &[Stop], time: &[f64], value: &[f64]) -> Option<WorstHour> 
         }
     }
     Some(picked)
+}
+
+#[test]
+fn worst_hour_uses_overlap_and_earliest_tie() {
+    let stop = |start, end| Stop {
+        start,
+        end,
+        state: "idle".into(),
+        micro: false,
+    };
+    let pick = |s: &[Stop]| worst_hour(s, &[], &[]).unwrap().start;
+    assert_eq!(pick(&[stop(3590., 3800.)]), 3600.);
+    assert_eq!(pick(&[stop(3500., 3700.)]), 0.);
+    assert_eq!(pick(&[stop(3590., 15_000.)]), 3600.);
+    assert_eq!(pick(&[stop(3500., 3650.), stop(4000., 4100.)]), 3600.);
 }

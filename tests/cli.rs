@@ -13,8 +13,23 @@ fn demo_and_bad_inputs() {
             .output()
             .unwrap()
     };
-    let demo = run(&["demo", "--no-open"]);
+    let demo = run(&["demo", "--no-open", "--timeline", "states.csv"]);
     assert_eq!(demo.status.code(), Some(1));
+    let spans = fs::read_to_string(dir.join("states.csv")).unwrap();
+    assert!(spans.contains(",1200,\"no data\""));
+    let seconds: f64 = spans
+        .lines()
+        .skip(1)
+        .map(|s| s.split(',').nth(2).unwrap().parse::<f64>().unwrap())
+        .sum();
+    assert_eq!(seconds, 259200.);
+    assert_eq!(
+        run(&["stopsift-demo.csv", "--timeline", "x", "--out", "./x"])
+            .status
+            .code(),
+        Some(2)
+    );
+    assert!(!dir.join("x").exists());
     let text = String::from_utf8(demo.stdout).unwrap();
     assert!(
         text.contains("37 micro-stops")

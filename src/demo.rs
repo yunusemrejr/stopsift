@@ -1,9 +1,7 @@
-use std::io::{BufWriter, Write};
+use std::io::Write;
 use std::path::Path;
 pub fn write(path: &Path) -> Result<(), String> {
-    let file =
-        std::fs::File::create(path).map_err(|e| format!("Cannot write {}: {e}", path.display()))?;
-    let mut out = BufWriter::new(file);
+    let mut out = Vec::new();
     writeln!(out, "timestamp,current [A]").map_err(|e| e.to_string())?;
     let mut seed = 73u64;
     for t in 0..259200usize {
@@ -48,5 +46,5 @@ pub fn write(path: &Path) -> Result<(), String> {
         )
         .map_err(|e| e.to_string())?;
     }
-    out.flush().map_err(|e| e.to_string())
+    plantbench::output::write_sample(path, out).map_err(|e| e.to_string())
 }

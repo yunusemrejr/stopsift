@@ -21,6 +21,7 @@ Options:
   --min-dwell 3s      a state that lasts less than this joins its neighbour (default 3s)
   --min-shutdown 1h   time switched off that makes a pause a shutdown, not a stop (default 1h)
   --states auto|2|3|4 number of machine states; auto lets the data decide (default auto)
+  --timeline FILE     write every state interval, including gaps, as CSV
   --export FILE       write every stop to a CSV file: start, end, seconds, state, kind
   --out FILE          write the HTML report here (default: next to the input, FILE.stopsift.html)
   --json              print the results as JSON and nothing else
@@ -74,6 +75,7 @@ struct Settings {
     json: bool,
     no_open: bool,
     export: Option<PathBuf>,
+    timeline: Option<PathBuf>,
     out: Option<PathBuf>,
 }
 
@@ -89,6 +91,7 @@ fn parse(args: &[String]) -> Result<Option<Settings>, String> {
         json: false,
         no_open: false,
         export: None,
+        timeline: None,
         out: None,
     };
     let mut i = 0;
@@ -113,16 +116,18 @@ fn parse(args: &[String]) -> Result<Option<Settings>, String> {
             "--json" => s.json = true,
             "--no-open" => s.no_open = true,
             "--signal" | "--micro" | "--min-dwell" | "--min-shutdown" | "--states" | "--export"
-            | "--out" => {
+            | "--timeline" | "--out" => {
                 i += 1;
                 let value = args
                     .get(i)
+                    .filter(|s| !s.starts_with("--"))
                     .ok_or_else(|| format!("Expected a value after {arg}."))?;
                 match arg {
                     "--signal" => s.signal = Some(value.clone()),
                     "--micro" => s.micro = duration(value)?,
                     "--min-dwell" => s.dwell = duration(value)?,
                     "--min-shutdown" => s.min_shutdown = duration(value)?,
+                    "--timeline" => s.timeline = Some(PathBuf::from(value)),
                     "--export" => s.export = Some(PathBuf::from(value)),
                     "--out" => s.out = Some(PathBuf::from(value)),
                     _ => {
@@ -197,10 +202,27 @@ fn report_path(input: &Path) -> PathBuf {
     input.with_file_name(format!("{stem}.stopsift.html"))
 }
 
-fn export_stops(a: &Analysis, to: &Path, input: &Path) -> Result<(), String> {
-    if to.exists() && std::fs::canonicalize(to).ok() == std::fs::canonicalize(input).ok() {
-        return Err("The export must not overwrite the input file.".into());
-    }
+fn export_timeline(a: &Analysis, to: &Path) -> Result<(), String> {
+    let write = || -> std::io::Result<()> {
+        use plantbench::table::format_timestamp;
+        let mut file = std::io::BufWriter::new(std::fs::File::create(to)?);
+        writeln!(file, "start,end,seconds,state")?;
+        for span in &a.spans {
+            writeln!(
+                file,
+                "{},{},{},\"{}\"",
+                format_timestamp(span.start),
+                format_timestamp(span.end),
+                span.end - span.start,
+                span.state.replace('"', "\"\"")
+            )?;
+        }
+        file.flush()
+    };
+    write().map_err(|e| format!("Cannot write {}: {e}", to.display()))
+}
+
+fn export_stops(a: &Analysis, to: &Path) -> Result<(), String> {
     let mut f = std::io::BufWriter::new(
         std::fs::File::create(to).map_err(|e| format!("Cannot write {}: {e}", to.display()))?,
     );
@@ -329,8 +351,23 @@ fn run(guided: bool) -> Result<i32, String> {
     } else {
         PathBuf::from(&settings.input)
     };
+    let target = settings
+        .out
+        .or_else(|| (!settings.json).then(|| report_path(&path)));
+    let outputs: Vec<_> = [
+        target.as_deref(),
+        settings.export.as_deref(),
+        settings.timeline.as_deref(),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
+    plantbench::output::check_paths(&[&path], &outputs)?;
+    let table =
+        plantbench::table::read_series(&path, &Default::default()).map_err(|e| e.to_string())?;
+    let rows = table.len();
     if guided && settings.signal.is_none() && settings.input != "demo" {
-        let names = analyze::signal_names(&path)?;
+        let names: Vec<_> = table.names().into_iter().map(String::from).collect();
         if names.len() > 1 {
             settings.signal = Some(ask_signal(&names)?);
         }
@@ -342,18 +379,14 @@ fn run(guided: bool) -> Result<i32, String> {
         min_shutdown: settings.min_shutdown,
         states: settings.states,
     };
-    let a = analyze::run(&path, &options)?;
+    let a = analyze::run(table, &options)?;
     if let Some(to) = &settings.export {
-        export_stops(&a, to, &path)?;
+        export_stops(&a, to)?;
     }
-    let target = settings
-        .out
-        .clone()
-        .or_else(|| (!settings.json).then(|| report_path(&path)));
+    if let Some(to) = &settings.timeline {
+        export_timeline(&a, to)?;
+    }
     if let Some(target) = &target {
-        let rows = plantbench::table::read_series(&path, &Default::default())
-            .map(|t| t.len())
-            .unwrap_or(0);
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0.0, |d| d.as_secs() as f64);
@@ -365,7 +398,7 @@ fn run(guided: bool) -> Result<i32, String> {
         print_summary(&a, target.as_deref());
     }
     if let Some(target) = &target {
-        if launch::should_open_browser(settings.no_open) {
+        if !settings.json && launch::should_open_browser(settings.no_open) {
             if let Err(e) = launch::open_in_browser(target) {
                 eprintln!("Could not open the report: {e}");
             }

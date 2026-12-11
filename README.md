@@ -1,12 +1,42 @@
+![stopsift — Measure stops from one signal](docs/overview.svg)
+
 # stopsift
 
-stopsift works out from one recorded signal when a machine was really producing, when it stood still, and how often it stopped for a moment.
+Measure machine runtime, micro-stops and cycle time from a single signal such as motor current. See where time disappeared and keep recording gaps separate from downtime.
 
-In technical terms: availability, cycle time and micro-stops for OEE from one logged signal, without an MES or a PLC connection.
+[Quick start](#quick-start) · [Report](#what-you-get) · [Input and options](#use-it-on-your-own-data) · [Method](#how-it-works) · [Limitations](#what-it-cannot-do) · [Tests](https://github.com/yunusemrejr/stopsift/actions/workflows/ci.yml)
 
-## The problem, explained simply
+## Quick start
 
-A drive across town rarely takes long because of one big delay. It takes long because of thirty red lights, and afterwards nobody can say how many there were. Machines lose time the same way. A stop of twenty seconds to clear a jammed part is never written down, and a hundred of them in a shift add up to more lost production than the one breakdown everybody remembers. Large factories buy tracking systems to count these stops; a small workshop usually has nothing. stopsift needs one signal, for example the motor current measured by a clip-on sensor that costs little and touches nothing in the machine's controls. From its shape stopsift learns what "off", "idle" and "producing" look like, measures every cycle, and lists the short stops with their times.
+**From source · 0.2.0**  Use Rust 1.82+ with C and C++ compilers. Run the demo in a fresh folder. All analysis stays on your machine.
+
+```sh
+cargo install --git https://github.com/yunusemrejr/stopsift --locked
+stopsift demo --timeline states.csv --export stops.csv --no-open
+```
+
+> **Synthetic example**
+>
+> Across three days, **37 micro-stops cost 71 minutes**. Three long stops are counted separately. The 20-minute data gap stays visible as missing data.
+
+The tool returns exit code `1` when it finds something to review. A run error returns `2`.
+
+Use `states.csv` to reconstruct a shift and `stops.csv` for individual interruptions. When a stop crosses the hour, the worst-hour calculation counts only the time inside each hour.
+
+<details>
+<summary>Ready-made binaries for Windows, macOS and Linux</summary>
+
+[Download a release](https://github.com/yunusemrejr/stopsift/releases/latest) and verify the file against `SHA256SUMS`. The binaries are unsigned. For the full set of options above, use 0.2.0 or later. With 0.1.0, start with `stopsift demo`.
+
+| Platform | Builds | Installer |
+| --- | --- | --- |
+| Windows | x64, ARM64 | [PowerShell](install.ps1) |
+| macOS | Intel, Apple Silicon | [Shell](install.sh) |
+| Linux | x64, ARM64, ARMv7 | [Shell](install.sh) |
+
+The installers fetch the latest published release and check its checksum. Set `PLANTBENCH_ARCH` to choose a supported architecture explicitly.
+
+</details>
 
 ## What you get
 
@@ -17,16 +47,10 @@ A drive across town rarely takes long because of one big delay. It takes long be
 - The signal chart shows the hour that lost the most time, with every stop shaded.
 - The bar chart shows at which hours of the day stops start, and the cycle chart shows the cycle time hour by hour, with the slow hours marked.
 
-## Try it in one minute
+<details>
+<summary>Reproduce the standard demo and inspect its results</summary>
 
-| System | How |
-| --- | --- |
-| Windows | Download the program from the Releases page and double-click it, or run `irm https://raw.githubusercontent.com/yunusemrejr/stopsift/main/install.ps1 \| iex` |
-| macOS and Linux | `curl -fsSL https://raw.githubusercontent.com/yunusemrejr/stopsift/main/install.sh \| sh` |
-
-The files are not code-signed. Windows SmartScreen shows "More info > Run anyway". On macOS, after a browser download, you may need `xattr -d com.apple.quarantine <file>`.
-
-Then run:
+Run the default demo in a fresh directory.
 
 ```
 stopsift demo
@@ -47,6 +71,8 @@ Cycle time 16.01 s at 2024-01-02 13:00:00 differs by more than 5% from the media
 ```
 
 The report opens in your browser. It is also saved as `stopsift-demo.stopsift.html`.
+
+</details>
 
 ## Use it on your own data
 
@@ -70,6 +96,7 @@ Run `stopsift yourfile.csv`, or drag the file onto the program. With no argument
 | `--states auto\|2\|3\|4` | Number of machine states; auto lets the data decide |
 | `--export stops.csv` | Write every stop to a file: start, end, seconds, state, kind |
 | `--out FILE` | Where to write the report |
+| `--timeline states.csv` | Export the complete sequence of state intervals, including periods without data. |
 | `--json` | Print the results as JSON and nothing else |
 | `--no-open` | Do not open the report in the browser |
 
@@ -104,7 +131,7 @@ stopsift first smooths the signal a little and treats a long hole in the data as
 - Tests include the demo with its planted answer (37 micro-stops, 3 long stops, a cycle of 14 s with two slow hours at 16 s, a gap of 20 minutes), a check of the decoder against all possible state sequences for short signals, hostile inputs (empty, one sample, constant, not a number, infinite), and memory-safety checks of the C and C++ code with AddressSanitizer and UndefinedBehaviorSanitizer.
 - Not tested: real plant data from your site, and Windows and macOS builds of the C and C++ code. Reports of wrong results are welcome as issues.
 
-## Other tools that are close
+## Related software
 
 - Machine monitoring and OEE systems from automation vendors count stops, usually from a PLC connection or from operator input. stopsift needs neither, only a signal, and it does not know the reasons.
 - [hmmlearn](https://github.com/hmmlearn/hmmlearn) is a Python library for hidden Markov models. It fits the same kind of model, but you write the program around it, and it does not know about stops, gaps or cycle times.
@@ -113,24 +140,16 @@ stopsift first smooths the signal a little and treats a long hole in the data as
 
 ```
 git clone https://github.com/yunusemrejr/stopsift
-cd stopsift && cargo build --release
+cd stopsift && cargo build --release --locked
 ```
 
 You need Rust 1.82 or newer and a C and a C++ compiler. The program is `target/release/stopsift`.
 
-## The family
+## Continue with Plantbench
 
-- [tripsleuth](https://github.com/yunusemrejr/tripsleuth): after a shutdown, shows which measurements went wrong first.
-- [stepdrift](https://github.com/yunusemrejr/stepdrift): finds the step of a machine cycle that is getting slower.
-- [swingtune](https://github.com/yunusemrejr/swingtune): recommends how much detail a data archive can leave out for each signal.
-- [fit2st](https://github.com/yunusemrejr/fit2st): learns a formula from past data and writes it as controller code.
-- [cyclejitter](https://github.com/yunusemrejr/cyclejitter): checks from a network recording whether devices talk on time.
-- [taggrammar](https://github.com/yunusemrejr/taggrammar): finds misspelt signal names and matches old names to new ones.
-- [trialscout](https://github.com/yunusemrejr/trialscout): suggests the next machine settings to try.
-- [tagtwins](https://github.com/yunusemrejr/tagtwins): finds differently named signals that show the same sensor.
-- [clockmend](https://github.com/yunusemrejr/clockmend): puts two recordings with disagreeing clocks on one clock.
-
-All ten share one small library, [plantbench](https://github.com/yunusemrejr/plantbench): the file reader, the numerics and the report pages.
+- [stepdrift](https://github.com/yunusemrejr/stepdrift) · Find the step behind a longer cycle.
+- [tripsleuth](https://github.com/yunusemrejr/tripsleuth) · Rank early changes before a shutdown.
+- [All ten tools](https://github.com/yunusemrejr/plantbench#the-tools) · Choose a tool by the data you have.
 
 ## Licence and credits
 

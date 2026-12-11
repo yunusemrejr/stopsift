@@ -1,3 +1,11 @@
+## Changes in 0.2.0
+
+Export machine state intervals and apportion downtime across hour boundaries.
+
+Use `states.csv` to reconstruct a shift and `stops.csv` for individual interruptions. When a stop crosses the hour, the worst-hour calculation counts only the time inside each hour.
+
+Reports now include section links and a responsive layout. The installers recognise Apple Silicon under Rosetta and Windows on ARM under emulation.
+
 ## Download
 
 | System | File |
